@@ -1,0 +1,632 @@
+<title>실버타운 파인더 — 지역·가격·니즈로 찾기</title>
+
+<style>
+:root{
+  --bg: #F0EEE7;
+  --bg-raised: #FAF9F5;
+  --bg-sunken: #E7E3D8;
+  --ink: #2B2721;
+  --ink-soft: #5C564C;
+  --ink-faint: #8A8375;
+  --line: #DDD8CC;
+  --accent: #3E6459;
+  --accent-soft: #E4E9E1;
+  --accent-ink: #23433A;
+  --warn: #B4552F;
+  --warn-soft: #F3E3D8;
+  --chip-bg: #E8E4D8;
+  --chip-active-bg: #3E6459;
+  --chip-active-ink: #FAF9F5;
+  --card-shadow: 0 1px 2px rgba(43,39,33,0.06);
+  --font-display: "Noto Serif KR", "Apple SD Gothic Neo", "Iowan Old Style", serif;
+  --font-body: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, sans-serif;
+  --font-mono: "SF Mono", "Menlo", ui-monospace, monospace;
+}
+:root[data-theme="dark"]{
+  --bg: #1C1B17;
+  --bg-raised: #232220;
+  --bg-sunken: #19180F;
+  --ink: #EDE9DF;
+  --ink-soft: #B8B2A3;
+  --ink-faint: #7E7868;
+  --line: #3A382F;
+  --accent: #7FAE9D;
+  --accent-soft: #26332C;
+  --accent-ink: #A9D3C3;
+  --warn: #E08A5F;
+  --warn-soft: #33261E;
+  --chip-bg: #2A281F;
+  --chip-active-bg: #7FAE9D;
+  --chip-active-ink: #1C1B17;
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg: #1C1B17;
+    --bg-raised: #232220;
+    --bg-sunken: #19180F;
+    --ink: #EDE9DF;
+    --ink-soft: #B8B2A3;
+    --ink-faint: #7E7868;
+    --line: #3A382F;
+    --accent: #7FAE9D;
+    --accent-soft: #26332C;
+    --accent-ink: #A9D3C3;
+    --warn: #E08A5F;
+    --warn-soft: #33261E;
+    --chip-bg: #2A281F;
+    --chip-active-bg: #7FAE9D;
+    --chip-active-ink: #1C1B17;
+    --card-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{ color:var(--accent-ink); }
+button{ font-family:inherit; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.shell{ max-width:1180px; margin:0 auto; padding:0 20px 100px; }
+
+/* header */
+header.top{
+  padding:40px 0 24px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:8px;
+}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--accent-ink);
+  margin-bottom:12px;
+}
+h1{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(26px,3.6vw,36px);
+  line-height:1.25;
+  margin:0 0 12px;
+  text-wrap:balance;
+  letter-spacing:-0.01em;
+}
+.lede{ color:var(--ink-soft); max-width:62ch; margin:0 0 20px; font-size:15.5px; }
+
+.disclaimer{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  background:var(--warn-soft);
+  border:1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius:10px;
+  padding:14px 16px;
+  font-size:13px;
+  color:var(--ink);
+}
+.disclaimer .mark{ font-family:var(--font-mono); color:var(--warn); font-weight:700; flex:none; }
+
+/* layout */
+.layout{
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:32px;
+  margin-top:32px;
+  align-items:start;
+}
+@media (max-width:860px){
+  .layout{ grid-template-columns:1fr; }
+}
+
+/* filters */
+.filters{
+  position:sticky;
+  top:20px;
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+@media (max-width:860px){ .filters{ position:static; } }
+.filter-group h3{
+  font-size:12.5px;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  color:var(--ink-faint);
+  margin:0 0 10px;
+  font-family:var(--font-mono);
+  font-weight:500;
+}
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{
+  font-size:12.5px;
+  padding:6px 12px;
+  border-radius:100px;
+  border:1px solid var(--line);
+  background:var(--chip-bg);
+  color:var(--ink-soft);
+  cursor:pointer;
+  transition:background .12s, color .12s, border-color .12s;
+}
+.chip[aria-pressed="true"]{
+  background:var(--chip-active-bg);
+  color:var(--chip-active-ink);
+  border-color:var(--chip-active-bg);
+  font-weight:600;
+}
+.check-list{ display:flex; flex-direction:column; gap:9px; }
+.check-item{ display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink); cursor:pointer; }
+.check-item input{ accent-color:var(--accent); width:15px; height:15px; }
+.reset-btn{
+  font-size:12.5px;
+  color:var(--accent-ink);
+  background:none;
+  border:none;
+  text-decoration:underline;
+  cursor:pointer;
+  padding:0;
+  text-align:left;
+}
+
+/* results header */
+.results-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.results-count{ font-size:14px; color:var(--ink-soft); }
+.results-count strong{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.sort-select{
+  font-size:13px;
+  padding:6px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--bg-raised);
+  color:var(--ink);
+}
+
+/* cards */
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+.card{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 18px 16px;
+  box-shadow:var(--card-shadow);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card-head{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.card-title{ font-family:var(--font-display); font-weight:600; font-size:16.5px; line-height:1.35; margin:0; }
+.card-region{ font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+.price-badge{
+  flex:none;
+  font-family:var(--font-mono);
+  font-size:11px;
+  padding:4px 9px;
+  border-radius:100px;
+  white-space:nowrap;
+  font-weight:600;
+}
+.pb-저가{ background:var(--accent-soft); color:var(--accent-ink); }
+.pb-중가{ background:#DDE6E1; color:var(--accent-ink); }
+.pb-고가{ background:#2B2721; color:#F0EEE7; }
+:root[data-theme="dark"] .pb-고가{ background:#EDE9DF; color:#1C1B17; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pb-고가{ background:#EDE9DF; color:#1C1B17; } }
+.pb-분양형{ background:var(--warn-soft); color:var(--warn); }
+.pb-공공형{ background:var(--chip-bg); color:var(--ink-soft); }
+
+.cost-line{ font-size:13px; color:var(--ink-soft); }
+.cost-line .num{ font-variant-numeric:tabular-nums; color:var(--ink); font-weight:600; }
+.unconfirmed{ font-size:11px; color:var(--warn); font-family:var(--font-mono); }
+
+.tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.tag{
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:6px;
+  background:var(--chip-bg);
+  color:var(--ink-soft);
+}
+.tag.yes{ background:var(--accent-soft); color:var(--accent-ink); }
+.tag.maybe{ background:var(--warn-soft); color:var(--warn); }
+
+details.card-detail{ margin-top:4px; }
+details.card-detail summary{
+  cursor:pointer;
+  font-size:12.5px;
+  color:var(--accent-ink);
+  font-weight:600;
+  list-style:none;
+}
+details.card-detail summary::-webkit-details-marker{ display:none; }
+details.card-detail summary::before{ content:"자세히 보기 ▾"; }
+details.card-detail[open] summary::before{ content:"접기 ▴"; }
+.detail-body{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px dashed var(--line);
+  font-size:13px;
+  color:var(--ink-soft);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.detail-body dt{ font-weight:600; color:var(--ink); display:inline; }
+.detail-row{ }
+.detail-row .k{ font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); display:block; margin-bottom:2px; }
+.src-link{ font-size:12px; word-break:break-all; }
+
+.no-results{
+  grid-column:1/-1;
+  text-align:center;
+  padding:60px 20px;
+  color:var(--ink-faint);
+  font-size:14px;
+}
+
+/* checklist section */
+.checklist-section{
+  margin-top:56px;
+  padding-top:40px;
+  border-top:1px solid var(--line);
+}
+.checklist-section h2{
+  font-family:var(--font-display);
+  font-size:21px;
+  margin:0 0 6px;
+}
+.checklist-section .section-sub{ color:var(--ink-soft); font-size:14px; margin:0 0 22px; max-width:62ch; }
+.check-accordion{ display:flex; flex-direction:column; gap:8px; }
+.check-accordion details{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px;
+}
+.check-accordion summary{
+  cursor:pointer;
+  font-weight:600;
+  font-size:14.5px;
+  display:flex;
+  gap:10px;
+  align-items:baseline;
+}
+.check-accordion summary .qnum{ font-family:var(--font-mono); color:var(--accent-ink); font-size:12px; flex:none; }
+.check-accordion .body{ margin-top:10px; font-size:13.5px; color:var(--ink-soft); }
+.check-accordion .body a{ font-size:12px; }
+
+.regret-box{
+  margin-top:24px;
+  background:var(--warn-soft);
+  border-left:3px solid var(--warn);
+  border-radius:0 8px 8px 0;
+  padding:16px 20px;
+}
+.regret-box h3{ margin:0 0 10px; font-size:14.5px; }
+.regret-box ol{ margin:0; padding-left:20px; font-size:13.5px; color:var(--ink); }
+.regret-box li{ margin-bottom:5px; }
+
+/* lead capture / ad */
+.bottom-grid{
+  margin-top:56px;
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:16px;
+}
+@media (max-width:720px){ .bottom-grid{ grid-template-columns:1fr; } }
+.lead-box, .ad-box{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:22px;
+}
+.lead-box{ background:var(--accent-soft); }
+.lead-box h3{ margin:0 0 6px; font-family:var(--font-display); font-size:17px; }
+.lead-box p{ margin:0 0 14px; font-size:13.5px; color:var(--ink-soft); }
+.lead-form{ display:flex; gap:8px; flex-wrap:wrap; }
+.lead-form input{
+  flex:1 1 160px;
+  padding:9px 12px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--bg-raised);
+  color:var(--ink);
+  font-size:13.5px;
+}
+.lead-form button{
+  padding:9px 16px;
+  border-radius:8px;
+  border:none;
+  background:var(--accent);
+  color:var(--chip-active-ink);
+  font-weight:600;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.lead-note{ font-size:11.5px; color:var(--ink-faint); margin-top:8px; }
+
+.ad-box{
+  background:repeating-linear-gradient(45deg, var(--chip-bg), var(--chip-bg) 10px, var(--bg-sunken) 10px, var(--bg-sunken) 20px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:var(--ink-faint);
+  font-size:12.5px;
+  min-height:120px;
+}
+
+footer.site{
+  margin-top:48px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--ink-faint);
+}
+</style>
+
+<div class="shell">
+
+  <header class="top">
+    <div class="eyebrow">실버타운 파인더 · 테스트 버전</div>
+    <h1>지역·가격·니즈로 실버타운 비교하기</h1>
+    <p class="lede">직접 발품 팔지 않아도 조건에 맞는 곳부터 좁혀볼 수 있도록 만든 비교 도구입니다. 광고나 특정 시설 소개가 아니라, 공개된 정보를 최대한 있는 그대로 모았습니다.</p>
+    <div class="disclaimer">
+      <span class="mark">!</span>
+      <span>가격·조건은 시점에 따라 바뀌고, 출처마다 기준(1인/부부, 의무식 횟수 등)이 달라 오차가 있을 수 있습니다. <strong>"확인필요"</strong> 표시가 있는 항목은 정보를 찾지 못했다는 뜻이며, 계약 전에는 반드시 시설에 직접 전화 확인·체험입주를 거치세요.</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="filters" id="filters">
+      <div class="filter-group">
+        <h3>지역</h3>
+        <div class="chip-row" data-filter-group="region">
+          <button class="chip" data-value="서울">서울</button>
+          <button class="chip" data-value="경기">경기</button>
+          <button class="chip" data-value="인천">인천</button>
+          <button class="chip" data-value="부산">부산</button>
+          <button class="chip" data-value="대전">대전</button>
+          <button class="chip" data-value="경남">경남</button>
+          <button class="chip" data-value="전북">전북</button>
+          <button class="chip" data-value="전국">전국(공공형)</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>가격대(월 생활비 기준)</h3>
+        <div class="chip-row" data-filter-group="price">
+          <button class="chip" data-value="저가">저가 · 150만↓</button>
+          <button class="chip" data-value="중가">중가 · 150~300만</button>
+          <button class="chip" data-value="고가">고가 · 300만↑</button>
+          <button class="chip" data-value="분양형">분양형</button>
+          <button class="chip" data-value="공공형">공공형</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>니즈</h3>
+        <div class="check-list" id="needChecks">
+          <label class="check-item"><input type="checkbox" data-need="couple"> 부부실(2인실) 제공</label>
+          <label class="check-item"><input type="checkbox" data-need="medical"> 요양·의료 연계 명시(등급 상승 시 대응)</label>
+          <label class="check-item"><input type="checkbox" data-need="pet"> 반려동물 동반 가능(조건부 포함)</label>
+          <label class="check-item"><input type="checkbox" data-need="religious"> 종교재단 운영(천주교·기독교)</label>
+        </div>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">필터 초기화</button>
+    </aside>
+
+    <main>
+      <div class="results-bar">
+        <div class="results-count"><strong id="countNum">25</strong>곳 표시 중</div>
+      </div>
+      <div class="grid" id="cardGrid"></div>
+    </main>
+  </div>
+
+  <section class="checklist-section">
+    <h2>실버타운 고를 때 실제로 확인해야 할 것들</h2>
+    <p class="section-sub">후기·커뮤니티 조사에서 반복적으로 나온 체크포인트입니다. 사이트의 필터에 다 담기 어려운 항목이라 별도로 정리했습니다.</p>
+    <div class="check-accordion" id="checklistAccordion"></div>
+
+    <div class="regret-box">
+      <h3>입주 후 가장 자주 나오는 후회 Top 5</h3>
+      <ol>
+        <li>식사 불만 — 반찬 단조로움, 지정좌석 강제, 맛 문제로 퇴소까지 이어진 사례</li>
+        <li>광고보다 실제 총비용이 더 든다 — 관리비·식비·프로그램비가 별도 청구</li>
+        <li>요양등급·치매 발생 시 강제 퇴소 — "아직 괜찮은데" 정서적 고립 후 이동</li>
+        <li>또래끼리만 있어 오히려 활력 저하 — 일부 후기는 "노인지옥"이라 표현</li>
+        <li>커뮤니티·프로그램의 형식성 — 홍보와 달리 실제 참여율은 낮음</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="bottom-grid">
+    <div class="lead-box">
+      <h3>조건에 맞는 곳, 직접 정리해드릴까요?</h3>
+      <p>연락처를 남겨주시면 예산·건강상태·지역을 바탕으로 2~3곳을 추려서 안내해드립니다.</p>
+      <form class="lead-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='접수 완료(테스트)';">
+        <input type="text" placeholder="이름" required>
+        <input type="tel" placeholder="연락처" required>
+        <button type="submit">상담 신청</button>
+      </form>
+      <div class="lead-note">※ 지금은 테스트 버전이라 실제 접수로 연결되지 않습니다.</div>
+    </div>
+    <div class="ad-box">광고 영역(추후 제휴사 배너)</div>
+  </div>
+
+  <footer class="site">
+    데이터 출처: 각 시설 공식 홈페이지, 한국경제·이데일리·여성경제신문 등 언론 보도, 실버타운 후기 블로그(viva2080, silvertownkorea, silverwant 등). 2026년 7월 기준 웹 조사 종합이며 최신 가격은 시설에 직접 문의해 확인하시길 권장합니다. 카드별 출처는 "자세히 보기"에서 확인할 수 있습니다.
+  </footer>
+
+</div>
+
+<script>
+const FACILITIES = [
+{id:1,name:"삼성노블카운티",region:"경기",addr:"경기 용인시 기흥구",priceTier:"고가",priceConfirmed:false,deposit:"확인필요",monthly:"식비 1인 90식 기준 약 67만원(별도) · 그 외 확인필요",operation:"임대형(양로+요양 결합)",rooms:[],meals:"90식 의무식(별도 산정)",medicalTag:"연계형",medicalNote:"요양센터 병설, 삼성서울병원 계열 의료 인프라",pet:"확인필요",religious:null,features:"국내 대표 고급 실버타운, 스포츠센터 등 부대시설 다수",source:"https://www.samsungnc.com/kor/noble-county/nursing-home/move-in.html",sourceLabel:"삼성노블카운티 공식"},
+{id:2,name:"더클래식500",region:"서울",addr:"서울 광진구 자양동",priceTier:"고가",priceConfirmed:true,deposit:"약 10억원(3년 계약, 조기퇴거 시 위약 3%)",monthly:"1인 488~577만원 · 부부 518~1,003만원(90식 기준)",operation:"임대형(건국대 계열)",rooms:["1인실","2인실"],meals:"90식 의무식",medicalTag:"인근",medicalNote:"건국대병원 인접",pet:"확인필요",religious:null,features:"국내 최고가 실버타운 중 하나, 호텔식 서비스",source:"https://www.edaily.co.kr/News/Read?newsId=01108646642073800",sourceLabel:"이데일리 보도"},
+{id:3,name:"더시그넘하우스 강남",region:"서울",addr:"서울 강남구 자곡동",priceTier:"고가",priceConfirmed:true,deposit:"4억4천만~10억7천만원",monthly:"1인 202~340만원(60식 포함)",operation:"임대형",rooms:["1인실","2인실"],meals:"60식 의무식",medicalTag:"연계형",medicalNote:"요양원·주야간보호센터 병설",pet:"확인필요",religious:null,features:"강남권 고가 실버타운",source:"https://www.hankyung.com/article/202508137455i",sourceLabel:"한국경제 보도"},
+{id:4,name:"더시그넘하우스 청라",region:"인천",addr:"인천 서구 청라동",priceTier:"고가",priceConfirmed:false,deposit:"약 3.2억~12억원",monthly:"190~530만원(부부실 최소 보증금 4.3억, 최소 생활비 325만원, 60식 기준)",operation:"임대형",rooms:["1인실","2인실","부부실"],meals:"60식 의무식",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"",source:"https://natureonelife.com/entry/은퇴설계자들-청라-실버타운-가격-및-입주-비용-평형별-구조",sourceLabel:"입주비용 정리 블로그"},
+{id:5,name:"VL르웨스트(롯데·마곡)",region:"서울",addr:"서울 강서구 마곡동",priceTier:"분양형",priceConfirmed:false,deposit:"확인필요(2023년 분양, 810세대)",monthly:"확인필요",operation:"분양형",rooms:[],meals:"확인필요",medicalTag:"연계형",medicalNote:"종합 메디컬센터 연계 계획(예정)",pet:"확인필요",religious:null,features:"5·9호선·공항철도 트리플 역세권",source:"https://bunyangpan.com/silver_town/1",sourceLabel:"분양 정보 블로그"},
+{id:6,name:"KB골든라이프케어 평창카운티",region:"서울",addr:"서울 종로구 평창동",priceTier:"고가",priceConfirmed:true,deposit:"기본 3,000만원(증액 시 월세 할인)",monthly:"1인 350~489만원 · 2인 478만원(60식 포함)",operation:"임대형(KB골든라이프케어)",rooms:["1인실","2인실"],meals:"60식 의무식",medicalTag:"확인필요",medicalNote:"",pet:"조건부",petNote:"체중 제한 등 조건부 동반 가능 언급(확인필요)",religious:null,features:"",source:"https://silverwant.com/서울-실버타운-kb골든라이프케어-평창-카운티-비용-입/",sourceLabel:"입주비용 정리 블로그"},
+{id:7,name:"백운호수 푸르지오 숲속의아침",region:"경기",addr:"경기 의왕시 학의동",priceTier:"고가",priceConfirmed:false,deposit:"임대형 스위트 61㎡ 약 5억원대 · 84㎡ 약 6억원대",monthly:"61㎡ 100~200만원대 · 84㎡ 200~300만원대(분양 오피스텔 별도 존재)",operation:"임대형+분양형 혼합",rooms:[],meals:"확인필요",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"총 1,512세대 대규모 단지",source:"https://news.mt.co.kr/mtview.php?no=2023052114574717956",sourceLabel:"머니투데이 보도"},
+{id:8,name:"서울시니어스 서울타워",region:"서울",addr:"서울 중구 신당동",priceTier:"중가",priceConfirmed:true,deposit:"5,000~7,000만원",monthly:"167~257만원(90식 포함)",operation:"임대형",rooms:["1인실","2인실"],meals:"90식 의무식",medicalTag:"연계형",medicalNote:"모기업 서울송도병원 연계, 24시간 의료지원",pet:"확인필요",religious:null,features:"144세대, 1998년 개관",source:"https://m.sst.co.kr/seniors/seoul.asp",sourceLabel:"서울시니어스 공식"},
+{id:9,name:"서울시니어스 강남타워",region:"서울",addr:"서울 강남구 자곡로",priceTier:"중가",priceConfirmed:false,deposit:"확인필요",monthly:"약 263만원(자료 기준)",operation:"혼합형(일부 임대)",rooms:["1인실","2인실"],meals:"의무식 제공(횟수 확인필요)",medicalTag:"연계형",medicalNote:"서울송도병원 계열",pet:"확인필요",religious:null,features:"95세대, 2015년 개관",source:"https://m.sst.co.kr/seniors/seoul.asp",sourceLabel:"서울시니어스 공식"},
+{id:10,name:"서울시니어스 강서타워",region:"서울",addr:"서울 강서구 공항대로",priceTier:"중가",priceConfirmed:false,deposit:"확인필요",monthly:"확인필요",operation:"혼합형",rooms:["1인실","2인실"],meals:"확인필요",medicalTag:"연계형",medicalNote:"서울송도병원 계열",pet:"확인필요",religious:null,features:"142세대, 2003년 개관",source:"https://m.sst.co.kr/seniors/seoul.asp",sourceLabel:"서울시니어스 공식"},
+{id:11,name:"서울시니어스 분당타워",region:"경기",addr:"경기 성남시 분당구",priceTier:"고가",priceConfirmed:false,deposit:"확인필요",monthly:"약 325만원(자료 기준)",operation:"임대형",rooms:["1인실","2인실"],meals:"의무식 제공(횟수 확인필요)",medicalTag:"연계형",medicalNote:"서울송도병원 계열",pet:"확인필요",religious:null,features:"254세대, 2003년 개관",source:"https://m.sst.co.kr/seniors/seoul.asp",sourceLabel:"서울시니어스 공식"},
+{id:12,name:"서울시니어스 가양타워",region:"서울",addr:"서울 강서구 등촌동",priceTier:"중가",priceConfirmed:true,deposit:"1억9,200만~9억3,700만원",monthly:"175~290만원",operation:"혼합형(일부 임대)",rooms:["1인실","2인실"],meals:"의무식 제공(횟수 확인필요)",medicalTag:"연계형",medicalNote:"서울송도병원 계열",pet:"확인필요",religious:null,features:"350세대, 2007년 개관",source:"https://www.hankyung.com/article/202508137455i",sourceLabel:"한국경제 보도"},
+{id:13,name:"노블레스타워",region:"서울",addr:"서울 성북구 종암로",priceTier:"중가",priceConfirmed:true,deposit:"3억3,000만~7억원",monthly:"170~247만원",operation:"임대형",rooms:["1인실"],meals:"의무식 제공(횟수 확인필요)",medicalTag:"인근",medicalNote:"고대안암병원, 경희의료원 인접",pet:"확인필요",religious:null,features:"실버타운 업계 최초 CCM(소비자중심경영) 인증",source:"https://www.hankyung.com/article/202508137455i",sourceLabel:"한국경제 보도"},
+{id:14,name:"하이원빌리지",region:"서울",addr:"서울 용산구 한강로2가",priceTier:"중가",priceConfirmed:true,deposit:"3억~7억원",monthly:"167~257만원(식비 포함)",operation:"임대형",rooms:[],meals:"확인필요",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"",source:"https://www.hankyung.com/article/202508137455i",sourceLabel:"한국경제 보도"},
+{id:15,name:"마리스텔라",region:"인천",addr:"인천 서구",priceTier:"중가",priceConfirmed:true,deposit:"약 2억5,000만원",monthly:"약 172만원(자료별 269만원 언급도, 45식 기준)",operation:"임대형(가톨릭 교회 운영)",rooms:["1인실"],meals:"45식 의무식",medicalTag:"인근",medicalNote:"국제성모병원 인접",pet:"확인필요",religious:"천주교",features:"",source:"https://www.marisstella.or.kr/page/page69",sourceLabel:"마리스텔라 공식"},
+{id:16,name:"유당마을",region:"경기",addr:"경기 수원시 장안구 조원동",priceTier:"중가",priceConfirmed:true,deposit:"신관 1억5,500만~4억8,300만원(평형별)",monthly:"1인 230~245만원 · 부부 379~409만원",operation:"임대형(기독교 재단)",rooms:["1인실","2인실"],meals:"1일 3식 포함, 주 1회 청소, 물리치료 주 최대 3회 포함",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:"기독교",features:"1988년 개관, 국내 최초 실버타운",source:"https://silvertownkorea.com/유당마을-실버타운-가격/",sourceLabel:"입주비용 정리 블로그"},
+{id:17,name:"청심빌리지",region:"경기",addr:"경기 가평군",priceTier:"중가",priceConfirmed:true,deposit:"1억~2억원(1년 이하 계약시 없음)",monthly:"172~210만원(1인, 관리비·식비·공과금 포함)",operation:"임대형",rooms:["1인실"],meals:"1일 3식 포함",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"",source:"https://9goodnews.com/entry/가평-청심빌리지-실버타운-입주비용",sourceLabel:"입주비용 정리 블로그"},
+{id:18,name:"케어닥 케어홈(배곧 등)",region:"경기",addr:"경기 시흥시(배곧)·양주시·용인시 등",priceTier:"중가",priceConfirmed:true,deposit:"1,000만원(1관 기준)",monthly:"1인실 240~300만원 · 2인실 1인당 180~250만원",operation:"임대형(민간, 2023년 1호점 개소)",rooms:["1인실","2인실"],meals:"확인필요",medicalTag:"확인필요",medicalNote:"2관은 요양원 병설",pet:"확인필요",religious:null,features:"",source:"https://www.womaneconomy.co.kr/news/articleView.html?idxno=223423",sourceLabel:"여성경제신문 보도"},
+{id:19,name:"스프링카운티자이",region:"경기",addr:"경기 용인시(동백)",priceTier:"분양형",priceConfirmed:true,deposit:"매매 4.5억~8.7억원 · 전세 4.3억~6.5억원",monthly:"관리비 약 80만원(의무식대 포함)",operation:"분양형(2019년 GS건설, 1,300여 세대)",rooms:["아파트형(25평/30평)"],meals:"의무식대 관리비에 포함",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"국내 마지막 분양형 실버타운으로 소개됨",source:"https://100pipeline.com/entry/미우새실버타운용인스프링카운티자이가격위치단점식사까지총정리",sourceLabel:"입주비용 정리 블로그"},
+{id:20,name:"흰돌실버타운",region:"부산",addr:"부산 수영구 망미동",priceTier:"저가",priceConfirmed:false,deposit:"7,000만~1억2,600만원(평형별)",monthly:"식비 45식 기준 1식 5,500원 + 목욕 등 별도(총액 확인필요)",operation:"임대형",rooms:["1인실"],meals:"월 45식",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"계약기간 4년/6년",source:"https://new.ryusia.com/entry/2024-부산-흰돌-실버타운-가격-입주비용-생활비-기존관-신관",sourceLabel:"입주비용 정리 블로그"},
+{id:21,name:"일붕실버랜드",region:"경남",addr:"경남 의령군 궁류면",priceTier:"저가",priceConfirmed:true,deposit:"평생보장제 1억6,000만~2억4,000만원",monthly:"약 110만원",operation:"전원형 · 특수요금제(평생보장제/선납제)",rooms:["1인실","2인실"],meals:"삼시세끼 포함(선납제 기준)",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"찜질방·노래방·텃밭 등 부대시설, 도심형보다 저렴",source:"https://health8luck.com/entry/일붕실버랜드-전원형-실버타운-비용-알아보기",sourceLabel:"입주비용 정리 블로그"},
+{id:22,name:"사이언스빌리지",region:"대전",addr:"대전 유성구 도룡동",priceTier:"저가",priceConfirmed:true,deposit:"1억~4억8,000만원(평형·증액옵션별)",monthly:"1인 122~171만원",operation:"임대형(과학기술인공제회 운영)",rooms:["1인실"],meals:"월 60식(1일 2식) 의무식",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:null,features:"과학기술 유공자 우선, 일반인은 대전·세종·충남·충북 거주자만 가능",source:"https://silvertownkorea.com/대전-사이언스빌리지/",sourceLabel:"입주비용 정리 블로그"},
+{id:23,name:"서울시니어스 고창타워",region:"전북",addr:"전북 고창군",priceTier:"중가",priceConfirmed:false,deposit:"확인필요",monthly:"확인필요",operation:"임대형(서울시니어스 계열)",rooms:["1인실","2인실"],meals:"확인필요",medicalTag:"연계형",medicalNote:"서울송도병원 계열",pet:"확인필요",religious:null,features:"539세대, 서울시니어스 계열 중 최대 규모, 2017년 개관",source:"https://m.sst.co.kr/seniors/seoul.asp",sourceLabel:"서울시니어스 공식"},
+{id:24,name:"미리내실버타운",region:"경기",addr:"경기 안성시(미리내성지)",priceTier:"저가",priceConfirmed:true,deposit:"유형별 상이(보증금 보전형 포함)",monthly:"90~120만원(90식 포함) · 단기 피정형 1일 5만원",operation:"임대형(천주교 재단)",rooms:[],meals:"월 90식 의무식",medicalTag:"확인필요",medicalNote:"",pet:"확인필요",religious:"천주교",features:"",source:"https://9goodnews.com/entry/안성-미리내-실버타운-입주비용",sourceLabel:"입주비용 정리 블로그"},
+{id:25,name:"고령자복지주택(공공형, 전국)",region:"전국",addr:"전국 79개소·8,244가구(조성 중 다수) — 남양주 왕숙, 인천 계양, 경기 광주, 강원 평창, 전북 순창, 경남 하동 등",priceTier:"공공형",priceConfirmed:true,deposit:"250만~1,100만원",monthly:"5만~12만원(주변 시세 20~40% 수준)",operation:"공공임대(LH 등), 원룸형(전용 18~35㎡)",rooms:["원룸형"],meals:"확인필요(시설별 상이)",medicalTag:"연계형",medicalNote:"사회복지시설 병설, 무장애 설계",pet:"확인필요",religious:null,features:"만 65세 이상, 2인가구 기준 월소득 324만원 미만 등 소득·자산 기준 적용",source:"https://www.hankyung.com/article/202503104131i",sourceLabel:"한국경제 보도"},
+];
+
+const CHECKLIST = [
+  {q:"병원(특히 응급실) 접근성", a:"입주 결정·포기의 가장 흔한 이유로 꼽힙니다. 도보 10분 이내 응급실 또는 차량 20분 이내 대형병원, 촉탁의·간호인력 상주 여부까지 확인하세요.", src:"https://www.koreadaily.com/article/20240520203006281"},
+  {q:"식사(의무식) 횟수와 실제 품질", a:"가장 흔한 불만 포인트입니다. 의무식 횟수(1일 1~3식), 지정좌석 여부, 자유식 전환 가능 여부를 체험식사로 직접 확인하는 걸 권합니다.", src:"https://www.viva2080.com/article/view/viv202501020002"},
+  {q:"계약 형태와 중도해지·환불 조건", a:"보증금 보증보험 가입 여부, 보증금 감가상각 방식, 중도 퇴실·사망 시 반환 절차가 실제 분쟁의 핵심입니다. 계약서에 명시돼 있는지 확인하세요.", src:"https://policy.xoqii.com/2025/08/blog-post_21.html"},
+  {q:"부부 동반 입주 시 추가 비용", a:"부부 입주 시 관리비·의무식이 늘어 전체 비용이 약 30% 증가하는 경우가 많습니다. 시설에 따라 2인실이 1인실보다 오히려 저렴한 경우도 있어 편차가 큽니다.", src:"https://kbgoldenlifex.com/senior/XAA72P05020.kb?bltsDstcd=01&bltsSerno=3119&ctntDstcd=09"},
+  {q:"반려동물 동반 가능 여부", a:"대부분 불가하지만 일부 시설은 체중 제한(예: 10kg 이하)·1마리·예방접종증명 조건으로 허용합니다. 사전에 반드시 개별 확인이 필요합니다.", src:"https://www.viva2080.com/article/view/viv202502030003"},
+  {q:"요양등급·치매 발생 시 계속 거주 가능 여부", a:"실버타운은 원칙적으로 '독립생활 가능자' 대상이라, 등급 판정을 받으면 강제 퇴소해 요양원으로 옮겨야 하는 경우가 많습니다. 자녀 입장에서 가장 민감한 이슈로 꼽힙니다.", src:"https://www.womaneconomy.co.kr/news/articleView.html?idxno=238863"},
+  {q:"입주 자격(연령·건강·소득 기준)", a:"대부분 60세 이상(85세 상한이 있는 곳도 있음), 부부는 1인만 조건 충족해도 가능한 경우가 많습니다. 공공형은 소득·자산 기준이 있고, 민간형은 건강검진을 요구하기도 합니다.", src:"https://www.viva2080.com/article/view/viv202501160003"},
+  {q:"총비용의 투명성", a:"\"광고와 실제 비용이 다르다\"는 후기가 흔합니다. 관리비·식비·프로그램비가 별도 청구되는 경우가 많아, 반드시 '월 총액'을 문서로 받아보세요.", src:"https://helpingbodiesheal.com/%EC%8B%A4%EB%B2%84%ED%83%80%EC%9A%B4-%ED%9B%84%EA%B8%B0-%EB%B0%98%EB%93%9C%EC%8B%9C-%ED%99%95%EC%9D%B8%ED%95%A0-%EA%B2%83%EB%93%A4-2025-%EC%B5%9C%EC%8B%A0-%EA%B0%80%EC%9D%B4%EB%93%9C/"},
+  {q:"자녀 접근성(교통·주차)", a:"자녀와의 거리, 대중교통, 방문 주차 편의성은 자녀가 의사결정에 관여할 때 핵심 변수로 반복 언급됩니다.", src:"https://policy.xoqii.com/2025/08/blog-post_21.html"},
+  {q:"체험입주 프로그램 제공 여부", a:"온라인 정보만으로는 판단이 어렵습니다. 1박2일~수개월 체험 입주를 제공하는 곳이 있으니, 계약 전 반드시 체험을 요청하세요.", src:"https://helpingbodiesheal.com/%EC%8B%A4%EB%B2%84%ED%83%80%EC%9A%B4-%EC%B2%B4%ED%81%AC%EB%A6%AC%EC%8A%A4%ED%8A%B8-top-10-%EC%9E%85%EC%A3%BC-%EC%A0%84-%EA%BC%AD-%ED%99%95%EC%9D%B8%ED%95%A0-%EA%B2%83%EB%93%A4/"},
+  {q:"커뮤니티·동아리의 실질 참여율", a:"\"동아리가 많아 좋았다\"와 \"형식적이고 참여율이 낮다\"는 후기가 공존합니다. 프로그램 개수보다 실제 운영 여부를 방문 시 확인하세요.", src:"https://www.viva2080.com/article/view/viv202501310001"},
+  {q:"도심형 vs 전원형 입지", a:"자연환경보다 생활 편의시설·의료 접근성을 우선하는 후기가 뚜렷합니다. \"숲보다 백화점·병원이 가까워야 한다\"는 의견이 많습니다.", src:"https://m.edaily.co.kr/News/Read?newsId=01610486589790928&mediaCodeNo=257"},
+];
+
+const grid = document.getElementById('cardGrid');
+const countNum = document.getElementById('countNum');
+
+function priceLabel(f){
+  return f.priceTier;
+}
+
+function renderCards(list){
+  grid.innerHTML = '';
+  if(list.length === 0){
+    grid.innerHTML = '<div class="no-results">조건에 맞는 시설이 없습니다. 필터를 조정해보세요.</div>';
+    countNum.textContent = '0';
+    return;
+  }
+  countNum.textContent = list.length;
+  list.forEach(f=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    const tags = [];
+    if(f.rooms && f.rooms.some(r=>r.includes('2인')||r.includes('부부'))) tags.push('<span class="tag yes">부부실</span>');
+    if(f.medicalTag === '연계형') tags.push('<span class="tag yes">요양·의료 연계</span>');
+    else if(f.medicalTag === '인근') tags.push('<span class="tag">인근 대형병원</span>');
+    if(f.pet === '가능' || f.pet === '조건부') tags.push('<span class="tag maybe">반려동물 조건부</span>');
+    if(f.religious) tags.push('<span class="tag">'+f.religious+'</span>');
+    if(!f.priceConfirmed) tags.push('<span class="tag maybe">가격 일부 확인필요</span>');
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div>
+          <p class="card-title">${f.name}</p>
+          <div class="card-region">${f.addr}</div>
+        </div>
+        <span class="price-badge pb-${f.priceTier}">${priceLabel(f)}</span>
+      </div>
+      <div class="cost-line">보증금 <span class="num">${f.deposit}</span></div>
+      <div class="cost-line">월 생활비 <span class="num">${f.monthly}</span></div>
+      <div class="tag-row">${tags.join('')}</div>
+      <details class="card-detail">
+        <summary></summary>
+        <div class="detail-body">
+          <div class="detail-row"><span class="k">운영형태</span>${f.operation}</div>
+          <div class="detail-row"><span class="k">식사</span>${f.meals}</div>
+          ${f.medicalNote ? `<div class="detail-row"><span class="k">의료·요양 연계</span>${f.medicalNote}</div>` : ''}
+          ${f.petNote ? `<div class="detail-row"><span class="k">반려동물</span>${f.petNote}</div>` : ''}
+          ${f.features ? `<div class="detail-row"><span class="k">특징</span>${f.features}</div>` : ''}
+          <div class="detail-row"><span class="k">출처</span><a class="src-link" href="${f.source}" target="_blank" rel="noopener">${f.sourceLabel}</a></div>
+        </div>
+      </details>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// filter state
+const state = { region:new Set(), price:new Set(), needs:new Set() };
+
+document.querySelectorAll('[data-filter-group]').forEach(group=>{
+  const key = group.getAttribute('data-filter-group');
+  group.querySelectorAll('.chip').forEach(chip=>{
+    chip.setAttribute('aria-pressed','false');
+    chip.addEventListener('click', ()=>{
+      const val = chip.getAttribute('data-value');
+      const set = state[key];
+      if(set.has(val)){ set.delete(val); chip.setAttribute('aria-pressed','false'); }
+      else { set.add(val); chip.setAttribute('aria-pressed','true'); }
+      applyFilters();
+    });
+  });
+});
+
+document.querySelectorAll('#needChecks input').forEach(cb=>{
+  cb.addEventListener('change', ()=>{
+    const key = cb.getAttribute('data-need');
+    if(cb.checked) state.needs.add(key); else state.needs.delete(key);
+    applyFilters();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  state.region.clear(); state.price.clear(); state.needs.clear();
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('#needChecks input').forEach(cb=>cb.checked=false);
+  applyFilters();
+});
+
+function applyFilters(){
+  let list = FACILITIES.filter(f=>{
+    if(state.region.size && !state.region.has(f.region)) return false;
+    if(state.price.size && !state.price.has(f.priceTier)) return false;
+    if(state.needs.has('couple') && !(f.rooms && f.rooms.some(r=>r.includes('2인')||r.includes('부부')))) return false;
+    if(state.needs.has('medical') && f.medicalTag !== '연계형') return false;
+    if(state.needs.has('pet') && !(f.pet === '가능' || f.pet === '조건부')) return false;
+    if(state.needs.has('religious') && !f.religious) return false;
+    return true;
+  });
+  renderCards(list);
+}
+
+// checklist accordion
+const acc = document.getElementById('checklistAccordion');
+CHECKLIST.forEach((item,i)=>{
+  const d = document.createElement('details');
+  d.innerHTML = `<summary><span class="qnum">${String(i+1).padStart(2,'0')}</span>${item.q}</summary>
+    <div class="body">${item.a} <a href="${item.src}" target="_blank" rel="noopener">출처</a></div>`;
+  acc.appendChild(d);
+});
+
+renderCards(FACILITIES);
+</script>
